@@ -1,149 +1,45 @@
-import { useState, useMemo, useCallback } from 'react'
-import { useBadgeStore } from '@/store/badge-store'
+import { useMemo, useState } from 'react'
+import { Check, Copy, ImageOff } from 'lucide-react'
+import { ToggleGroup } from 'radix-ui'
+import { motion } from 'framer-motion'
+import { toast } from 'sonner'
+import { useBadgeStore, type ExportFormat } from '@/store/badge-store'
 import { buildBadgeUrl } from '@/lib/build-url'
-import { formatAsUrl, formatAsMarkdown, formatAsHtml } from '@/lib/format-export'
+import { formatAsHtml, formatAsMarkdown } from '@/lib/format-export'
+import { getIntegrationById } from '@/lib/integrations'
 import { useDebounce } from '@/hooks/use-debounce'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Copy, Check, Link, Code, FileText } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { toast } from 'sonner'
-import type { ExportFormat } from '@/store/badge-store'
-import { getIntegrationById } from '@/lib/integrations'
 
+function BadgeImage({ url }: { url: string }) {
+  const [failed, setFailed] = useState(false)
+  return failed ? <div className="preview-error" role="status"><ImageOff size={20}/><span>Couldn’t load the badge preview. Check the settings or try again.</span></div> : <motion.img src={url} alt="Badge preview" className="badge-image" initial={{opacity:0}} animate={{opacity:1}} onError={() => setFailed(true)} />
+}
 export function PreviewArea() {
-    const state = useBadgeStore()
-    const debouncedState = useDebounce(state, 400)
-    const exportFormat = useBadgeStore((s) => s.exportFormat)
-    const setField = useBadgeStore((s) => s.setField)
-    const [copied, setCopied] = useState(false)
-
-    const badgeUrl = useMemo(
-        () => buildBadgeUrl(debouncedState),
-        [debouncedState]
-    )
-
-    // For export alt text, use integration name or label/message
-    const altLabel = useMemo(() => {
-        if (debouncedState.badgeMode === 'dynamic' && debouncedState.integration) {
-            const def = getIntegrationById(debouncedState.integration)
-            return def ? `${def.category} ${def.name}` : 'Badge'
-        }
-        return debouncedState.label
-    }, [debouncedState.badgeMode, debouncedState.integration, debouncedState.label])
-
-    const altMessage = useMemo(() => {
-        if (debouncedState.badgeMode === 'dynamic') return ''
-        return debouncedState.message
-    }, [debouncedState.badgeMode, debouncedState.message])
-
-    const exportText = useMemo(() => {
-        switch (exportFormat) {
-            case 'url':
-                return formatAsUrl(badgeUrl)
-            case 'markdown':
-                return formatAsMarkdown(badgeUrl, altLabel, altMessage)
-            case 'html':
-                return formatAsHtml(badgeUrl, altLabel, altMessage)
-            default:
-                return badgeUrl
-        }
-    }, [exportFormat, badgeUrl, altLabel, altMessage])
-
-    const handleCopy = useCallback(async () => {
-        try {
-            await navigator.clipboard.writeText(exportText)
-            setCopied(true)
-            toast.success('Copied to clipboard!')
-            setTimeout(() => setCopied(false), 2000)
-        } catch {
-            toast.error('Failed to copy')
-        }
-    }, [exportText])
-
-    return (
-        <div className="sticky top-[73px] z-40 border-b border-border/50 backdrop-blur-xl bg-background/80">
-            <div className="mx-auto max-w-5xl px-6 py-6">
-                <div className="flex flex-col md:flex-row items-center gap-6">
-                    {/* Badge Preview */}
-                    <div className="flex-1 flex items-center justify-center min-h-[80px] rounded-xl bg-card border border-border/50 p-6">
-                        <motion.img
-                            key={badgeUrl}
-                            src={badgeUrl}
-                            alt="Badge preview"
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ duration: 0.2 }}
-                            className="max-w-full h-auto"
-                            onError={(e) => {
-                                (e.target as HTMLImageElement).style.display = 'none'
-                            }}
-                        />
-                    </div>
-
-                    {/* Export Block */}
-                    <div className="w-full md:w-[380px] space-y-3">
-                        {/* Format tabs */}
-                        <Tabs
-                            value={exportFormat}
-                            onValueChange={(v) => setField('exportFormat', v as ExportFormat)}
-                        >
-                            <TabsList className="w-full bg-secondary/50">
-                                <TabsTrigger value="url" className="gap-1.5 flex-1 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground cursor-pointer">
-                                    <Link className="w-3.5 h-3.5" />
-                                    URL
-                                </TabsTrigger>
-                                <TabsTrigger value="markdown" className="gap-1.5 flex-1 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground cursor-pointer">
-                                    <FileText className="w-3.5 h-3.5" />
-                                    Markdown
-                                </TabsTrigger>
-                                <TabsTrigger value="html" className="gap-1.5 flex-1 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground cursor-pointer">
-                                    <Code className="w-3.5 h-3.5" />
-                                    HTML
-                                </TabsTrigger>
-                            </TabsList>
-                        </Tabs>
-
-                        {/* Output + copy */}
-                        <div className="flex gap-2">
-                            <div className="flex-1 relative">
-                                <input
-                                    readOnly
-                                    value={exportText}
-                                    className="w-full px-3 py-2.5 text-xs font-mono bg-card border border-border/50 rounded-lg text-foreground/80 truncate pr-2"
-                                />
-                            </div>
-                            <motion.button
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                onClick={handleCopy}
-                                className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity cursor-pointer"
-                            >
-                                <AnimatePresence mode="wait" initial={false}>
-                                    {copied ? (
-                                        <motion.div
-                                            key="check"
-                                            initial={{ scale: 0 }}
-                                            animate={{ scale: 1 }}
-                                            exit={{ scale: 0 }}
-                                        >
-                                            <Check className="w-4 h-4" />
-                                        </motion.div>
-                                    ) : (
-                                        <motion.div
-                                            key="copy"
-                                            initial={{ scale: 0 }}
-                                            animate={{ scale: 1 }}
-                                            exit={{ scale: 0 }}
-                                        >
-                                            <Copy className="w-4 h-4" />
-                                        </motion.div>
-                                    )}
-                                </AnimatePresence>
-                            </motion.button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    )
+  const state = useBadgeStore()
+  const debouncedState = useDebounce(state, 400)
+  const [surface, setSurface] = useState('dark')
+  const [copied, setCopied] = useState(false)
+  const definition = state.badgeMode === 'dynamic' ? getIntegrationById(state.integration) : undefined
+  const ready = state.badgeMode === 'static' || !!definition && definition.params.filter((p) => p.required !== false).every((p) => state.integrationParams[p.key]?.trim())
+  const badgeUrl = useMemo(() => buildBadgeUrl(state), [state])
+  const previewUrl = useMemo(() => buildBadgeUrl(debouncedState), [debouncedState])
+  const label = definition ? `${definition.category} ${definition.name}` : state.label
+  const message = state.badgeMode === 'dynamic' ? '' : state.message
+  const exportText = state.exportFormat === 'markdown' ? formatAsMarkdown(badgeUrl, label, message) : state.exportFormat === 'html' ? formatAsHtml(badgeUrl, label, message) : badgeUrl
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(exportText); setCopied(true); toast.success('Copied to clipboard'); window.setTimeout(() => setCopied(false), 1800) }
+    catch { toast.error('Could not copy. Select the code and copy it manually.') }
+  }
+  return <aside className="preview-column" aria-label="Preview and export">
+    <section className="design-card preview-panel"><div className="preview-heading"><h2 className="card-heading">Preview</h2><ToggleGroup.Root type="single" value={surface} onValueChange={(v) => {if (v) setSurface(v)}} className="surface-switch" aria-label="Preview background"><ToggleGroup.Item value="dark">Dark</ToggleGroup.Item><ToggleGroup.Item value="light">Light</ToggleGroup.Item></ToggleGroup.Root></div>
+      <div className={`preview-stage ${surface}`}>
+        {ready ? <BadgeImage key={previewUrl} url={previewUrl} /> : <p className="preview-placeholder">{definition ? 'Fill in the required fields to preview your badge.' : 'Choose an integration to preview your badge.'}</p>}
+      </div><p className="zoom-hint">Shown at up to 3× zoom</p>
+    </section>
+    <section className="design-card export-panel"><h2 className="card-heading">Get your badge</h2>
+      <Tabs value={state.exportFormat} onValueChange={(v) => state.setField('exportFormat', v as ExportFormat)}><TabsList className="export-tabs"><TabsTrigger value="url">URL</TabsTrigger><TabsTrigger value="markdown">Markdown</TabsTrigger><TabsTrigger value="html">HTML</TabsTrigger></TabsList></Tabs>
+      <label className="sr-only" htmlFor="export-code">Badge code</label><textarea id="export-code" className="export-code" value={ready ? exportText : ''} placeholder="Complete the badge settings to get your code" readOnly rows={3} />
+      <button className="copy-button" onClick={copy} disabled={!ready}>{copied ? <Check size={19}/> : <Copy size={19}/>} {copied ? 'Copied!' : `Copy ${state.exportFormat === 'url' ? 'URL' : state.exportFormat === 'html' ? 'HTML' : 'Markdown'}`}</button>
+    </section>
+  </aside>
 }

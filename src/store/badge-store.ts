@@ -37,7 +37,10 @@ export interface BadgeState {
     theme: Theme
 }
 
+type ModeDraft = Pick<BadgeState, 'label' | 'message' | 'color' | 'integration' | 'integrationParams'>
+
 interface BadgeActions {
+    modeDrafts: Record<BadgeMode, ModeDraft>
     setField: <K extends keyof BadgeState>(key: K, value: BadgeState[K]) => void
     setIntegrationParam: (key: string, value: string) => void
     importBadge: (fields: Partial<BadgeState>) => void
@@ -75,19 +78,28 @@ const defaultBadgeState: BadgeState = {
     theme: 'dark',
 }
 
+const initialDrafts = (): Record<BadgeMode, ModeDraft> => ({
+    static: { ...staticDefaults, integration: '', integrationParams: {} },
+    dynamic: { ...dynamicDefaults, integration: '', integrationParams: {} },
+})
+
 export const useBadgeStore = create<BadgeState & BadgeActions>()((set) => ({
     ...defaultBadgeState,
+    modeDrafts: initialDrafts(),
 
     setField: (key, value) =>
         set((state) => {
-            // When switching modes, reset label/message/color to mode-appropriate defaults
             if (key === 'badgeMode') {
-                const modeDefaults = value === 'dynamic' ? dynamicDefaults : staticDefaults
+                const nextMode = value as BadgeMode
+                if (nextMode === state.badgeMode) return state
+                const current: ModeDraft = {
+                    label: state.label, message: state.message, color: state.color,
+                    integration: state.integration, integrationParams: state.integrationParams,
+                }
                 return {
-                    [key]: value,
-                    ...modeDefaults,
-                    integration: value === 'static' ? '' : state.integration,
-                    integrationParams: value === 'static' ? {} : state.integrationParams,
+                    badgeMode: nextMode,
+                    ...state.modeDrafts[nextMode],
+                    modeDrafts: { ...state.modeDrafts, [state.badgeMode]: current },
                 }
             }
             return { [key]: value }
@@ -105,6 +117,7 @@ export const useBadgeStore = create<BadgeState & BadgeActions>()((set) => ({
                 ...defaultBadgeState,
                 ...modeDefaults,
                 ...fields,
+                modeDrafts: initialDrafts(),
                 theme: state.theme,
                 exportFormat: state.exportFormat,
             }
@@ -116,6 +129,7 @@ export const useBadgeStore = create<BadgeState & BadgeActions>()((set) => ({
             return {
                 ...defaultBadgeState,
                 ...modeDefaults,
+                modeDrafts: { ...state.modeDrafts, [state.badgeMode]: initialDrafts()[state.badgeMode] },
                 badgeMode: state.badgeMode,
                 theme: state.theme,
                 exportFormat: state.exportFormat,

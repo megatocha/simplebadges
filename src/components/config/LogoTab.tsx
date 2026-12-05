@@ -54,15 +54,6 @@ export function LogoTab() {
         )
     }, [search])
 
-    // Reset visible count when search changes
-    const prevSearchRef = useRef(search)
-    if (prevSearchRef.current !== search) {
-        prevSearchRef.current = search
-        if (visibleCount !== ICONS_PER_PAGE) {
-            setVisibleCount(ICONS_PER_PAGE)
-        }
-    }
-
     const filteredIcons = useMemo(() => {
         return allFilteredIcons.slice(0, visibleCount)
     }, [allFilteredIcons, visibleCount])
@@ -161,7 +152,8 @@ export function LogoTab() {
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none z-10" />
                             <Input
                                 value={search}
-                                onChange={(e) => setSearch(e.target.value)}
+                                onChange={(e) => { setSearch(e.target.value); setVisibleCount(ICONS_PER_PAGE) }}
+                                aria-label="Search icons"
                                 placeholder="Search icons (e.g. telegram, python, docker)..."
                                 className="pl-9 bg-background/50"
                             />
@@ -201,12 +193,13 @@ export function LogoTab() {
                             ref={scrollContainerRef}
                             className="max-h-[118px] overflow-y-auto rounded-lg border border-border/30 bg-background/30 p-2"
                         >
-                            <div className="grid grid-cols-8 sm:grid-cols-10 md:grid-cols-14 gap-1">
+                            <div className="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-1">
                                 {filteredIcons.map((icon) => (
                                     <button
                                         key={icon.slug}
                                         onClick={() => setField('logoSlug', icon.slug)}
                                         title={icon.title}
+                                        aria-label={icon.title}
                                         className={`
                                             flex items-center justify-center p-2 rounded-lg transition-all cursor-pointer
                                             hover:bg-accent hover:scale-105
