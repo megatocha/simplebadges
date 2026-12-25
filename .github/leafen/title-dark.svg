@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" height="50" role="img" aria-label="leafen.eu">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .stem { animation: grow 1.5s .2s cubic-bezier(.45, .05, .3, 1) backwards }
+      .open { animation: open .95s 1.3s cubic-bezier(.25, 1.35, .45, 1) backwards; transform-origin: -18px 37px }
+      .sway { animation: sway 14s ease-in-out infinite; transform-origin: -18px 37px }
+    }
+    @keyframes grow { from { stroke-dasharray: 0 2 } to { stroke-dasharray: 1.02 2 } }
+    @keyframes open { from { transform: rotate(-42deg) scale(0) } }
+    @keyframes sway { 0%, 36%, 64%, 100% { transform: none } 42% { transform: rotate(6deg) } 49% { transform: rotate(-4deg) } 56% { transform: rotate(2deg) } }
+  </style>
+  <defs>
+    <mask id="f" maskUnits="userSpaceOnUse" x="-10" y="-10" width="220" height="290"><path fill="#fff" d="M-10-10h220v290H-10z"/><path d="M85 275C80 200 86 120 112 82C124 64 140 54 158 48M52 158C78 154 108 140 132 118" fill="none" stroke="#000" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></mask>
+    <linearGradient id="g"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".68" stop-color="#fff"/></linearGradient>
+    <mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="50"><rect width="100%" height="50" fill="url(#g)"/></mask>
+  </defs>
+  <g mask="url(#fade)"><svg x="100%" overflow="visible"><path class="stem" pathLength="1" d="M-200 49H-56C-34 49-22.5 46.500-18 36.600" fill="none" stroke="#a8e063" stroke-width="1.9" stroke-linecap="round"/></svg></g>
+  <svg x="100%" overflow="visible"><g class="sway"><g class="open"><path fill="#a8e063" mask="url(#f)" d="M190 2C104 10 2 62 2 158C2 214 38 249 79 259Q86 261 92 256C152 208 184 158 188 84C189 56 191 36 196 11Q198 1 190 2Z" transform="translate(-17.8 36.8) rotate(4) scale(.134) translate(-85 -257)"/></g></g></svg>
+</svg>

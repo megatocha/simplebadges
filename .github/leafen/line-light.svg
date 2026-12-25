@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="38" viewBox="0 0 180 38" role="img" aria-label="leafen.eu">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .stem { animation: grow 14s infinite }
+      .open { animation: open 14s infinite; transform-origin: 165px 28px }
+      .sway { animation: sway 14s ease-in-out infinite; transform-origin: 165px 28px }
+      @keyframes grow { 0% { stroke-dasharray: 0 2; animation-timing-function: cubic-bezier(.45, .05, .3, 1) } 11%, 93% { stroke-dasharray: 1.02 2; animation-timing-function: cubic-bezier(.5, 0, .7, .4) } 99%, 100% { stroke-dasharray: 0 2 } }
+      @keyframes open { 0%, 8% { transform: rotate(-42deg) scale(0); animation-timing-function: cubic-bezier(.25, 1.35, .45, 1) } 15%, 90% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .8, .5) } 94%, 100% { transform: rotate(-30deg) scale(0) } }
+    }
+    @keyframes sway { 0%, 36%, 64%, 100% { transform: none } 42% { transform: rotate(6deg) } 49% { transform: rotate(-4deg) } 56% { transform: rotate(2deg) } }
+  </style>
+  <defs>
+    <mask id="f" maskUnits="userSpaceOnUse" x="-10" y="-10" width="220" height="290"><path fill="#fff" d="M-10-10h220v290H-10z"/><path d="M85 275C80 200 86 120 112 82C124 64 140 54 158 48M52 158C78 154 108 140 132 118" fill="none" stroke="#000" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></mask>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="4" x2="125" y1="0" y2="0"><stop stop-color="#3f9d4e" stop-opacity="0"/><stop offset="1" stop-color="#3f9d4e"/></linearGradient>
+  </defs>
+  <path class="stem" pathLength="1" d="M2 37.2H133C151 37.2 161 35.4 165 27.6" fill="none" stroke="url(#g)" stroke-width="1.7" stroke-linecap="round"/><g class="sway"><g class="open"><path fill="#3f9d4e" mask="url(#f)" d="M190 2C104 10 2 62 2 158C2 214 38 249 79 259Q86 261 92 256C152 208 184 158 188 84C189 56 191 36 196 11Q198 1 190 2Z" transform="translate(165.2 27.8) rotate(4) scale(.1023) translate(-85 -257)"/></g></g>
+</svg>
